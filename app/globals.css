@@ -1,16 +1,44 @@
-/* ── Design tokens ────────────────────────────────────────── */
-:root {
-  --bg: #0d0d0d;
-  --fg: #dedcd6;
-  --muted: #8a8a85;
-  --accent: #f04e23;
-  --line: rgba(222, 220, 214, 0.14);
+/* ═══════════════════════════════════════════════════════════
+   Vaibhav Vishal — hero
+   ═══════════════════════════════════════════════════════════ */
 
-  --pad-x: clamp(20px, 4.2vw, 84px);
-  --pad-y: clamp(20px, 2.6vw, 40px);
+:root {
+  --ink: #f0f1f4; /* the off-white of the name */
+  --ground: #5f84a5; /* sampled from the portrait background */
+  --dark: #0e1216;
+  /* ── Surfaces ────────────────────────────────────────────────
+     Four values, one warm neutral ramp, used by BOTH pages. Nothing
+     on either page invents its own background; if a panel needs to
+     read as a different surface it steps along this ramp instead.
+     They get progressively deeper, so a page reading top to bottom
+     never steps backwards:
+
+       --paper       the page itself, the statement, the case sheet
+       --panel       the screen strips
+       --panel-deep  the lifestyle shots (deeper, because those photos
+                     have pale backgrounds of their own)
+       --bezel-*     the device shell around each screenshot          */
+  --paper: #f5f5f3; /* set to #fff if you'd rather have pure white */
+  --paper-ink: #12161a; /* text on the paper */
+  --panel: #eceae5;
+  --panel-lit: #f2f1ed; /* the panel's lit edge */
+  --panel-dim: #e3e0d9; /* and its shaded one */
+  --panel-deep: #d6d1c5;
+  --panel-deep-lit: #dedacf;
+  --panel-deep-dim: #cbc5b7;
+  --bezel-edge: #c8c4bc;
+  --bezel-lit: #faf9f6;
+  --bezel-body: #e6e3dc;
+  --bezel-lit2: #f5f3ee;
+  --bezel-edge2: #c2beb5;
+  --tint: var(--panel); /* kept: older rules still name it */
+  --accent: #37587a; /* the button fill — a deeper cut of --ground.
+                        White on it clears 7:1, so labels stay legible. */
+  --pad: clamp(14px, 1.8vw, 30px);
+  --panel-w: min(430px, calc(100vw - 20px));
+  --panel-h: min(560px, calc(100svh - 20px));
 }
 
-/* ── Reset ────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -24,23 +52,13 @@ html {
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
-}
-
-/* subtle film grain so the flat black doesn't band on big screens */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  background: var(--paper);
 }
 
 a {
@@ -48,300 +66,2407 @@ a {
   text-decoration: none;
 }
 
-/* ── Shell ────────────────────────────────────────────────── */
-.shell {
+/* ── Stage ────────────────────────────────────────────────── */
+.hero {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad-y) var(--pad-x);
-  gap: clamp(24px, 4vh, 56px);
-}
-
-/* ── Nav ──────────────────────────────────────────────────── */
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.mark {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--fg);
-}
-
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 34px;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  padding: 6px 0;
-}
-
-.menu span {
-  display: block;
-  height: 1.5px;
   width: 100%;
-  background: var(--fg);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  height: 100svh;
+  overflow: hidden;
+  cursor: default;
+  background: var(--ground);
 }
 
-.menu:hover span:first-child {
-  transform: translateX(-5px);
-}
-.menu:hover span:last-child {
-  transform: translateX(5px);
+/* ── Full-bleed photograph ────────────────────────────────── */
+/* The frame clips and never moves — so the drift can't expose an edge. */
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-/* ── Meta row ─────────────────────────────────────────────── */
-.meta {
+/* This is the layer the pointer moves. */
+.hero-photo-inner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 36% — see README. The photograph is wide enough that on most screens
+     its full height is shown and this has no effect at all; it only comes
+     into play on very wide windows. */
+  object-position: center 36%;
+  display: block;
+  transform: scale(1.16);
+  opacity: 0;
+  transition: transform 1.8s cubic-bezier(0.16, 0.85, 0.25, 1),
+    opacity 1.1s ease;
+}
+
+/* the 8% overscale is the bleed the drift hides inside */
+.page.is-ready .hero-photo img {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
+/* a whisper of shade at the bottom so the name always holds */
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(14, 18, 22, 0.16) 0%,
+    rgba(14, 18, 22, 0) 26%,
+    rgba(14, 18, 22, 0) 58%,
+    rgba(14, 18, 22, 0.3) 100%
+  );
+}
+
+/* ── The name ─────────────────────────────────────────────── */
+.name-wrap {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(8px, 1.1vh, 20px);
+  pointer-events: none;
+}
+
+.name > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.name {
+  display: block;
+  font-size: 100px; /* replaced by JS to fit the width exactly */
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  transform: translateY(0.3em);
+  opacity: 0;
+  transition: transform 1.25s cubic-bezier(0.16, 0.86, 0.22, 1),
+    opacity 1s ease;
+  transition-delay: 0.18s;
+}
+
+.page.is-ready .name {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ── Frosted card that trails the pointer ─────────────────── */
+.card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: min(330px, 68vw);
+  padding: 18px 20px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(240, 241, 244, 0.16);
+  background: rgba(14, 18, 22, 0.42);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 18px 50px rgba(8, 12, 16, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  transition-delay: 1.15s;
+  will-change: transform;
+}
+
+.page.is-ready .card {
+  opacity: 1;
+}
+
+/* pinned position when the pointer can't be tracked */
+.card--gone {
+  opacity: 0 !important;
+  transition: opacity 0.3s ease !important;
+}
+
+.card--static {
+  transform: none !important;
+  top: calc(var(--pad) + 52px);
+  left: var(--pad);
+}
+
+.card-greeting {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(240, 241, 244, 0.72);
+  margin-bottom: 10px;
+}
+
+.card-body {
+  font-size: 14.5px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+}
+
+/* ── Top bar ──────────────────────────────────────────────── */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(9px, 0.72vw, 11px);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
+  padding: var(--pad) var(--pad);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  transition-delay: 0.5s; /* the CTAs should land early, not last */
 }
 
-.meta-left {
+.page.is-ready .bar {
+  opacity: 1;
+}
+
+.bar-mark {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  mix-blend-mode: difference;
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  /* wider than twice the 6px magnet cap, so two neighbours leaning
+     toward each other still can't touch */
+  gap: 14px;
+}
+
+/* ── The recruiter's shortcuts ────────────────────────────────
+   Always on screen. The CV is solid and the other two are quiet,
+   so there's one obvious thing to press.                        */
+.bar-link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 241, 244, 0.22);
+  background: rgba(14, 18, 22, 0.4);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
+.bar-link:hover {
+  background: rgba(14, 18, 22, 0.66);
+  border-color: rgba(240, 241, 244, 0.46);
+}
+
+.bar-ico {
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
-/* ── Headline ─────────────────────────────────────────────── */
-.hero {
-  flex: 1;
+/* the primary */
+.bar-cv {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--dark);
+  font-weight: 600;
+  padding: 0 18px;
+  box-shadow: 0 6px 22px rgba(8, 12, 16, 0.22);
+}
+
+.bar-cv:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--dark);
+}
+
+
+
+/* ── Button mechanics ─────────────────────────────────────────
+   Shared by every pill and the round toggle. See hero.js for what
+   each layer is doing.                                          */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  will-change: transform;
+}
+
+/* the panel that wipes across */
+.btn-fill {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* entered from above? then it drops in from above */
+.btn.from-top .btn-fill {
+  transform: translateY(-101%);
+}
+
+.btn.is-hover .btn-fill {
+  transform: translateY(0);
+}
+
+/* the layer the magnet leads — it moves further than the button does */
+.btn-shift {
+  position: relative;
+  z-index: 1;
+  display: block;
+  will-change: transform;
+}
+
+.btn-swap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.btn-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.btn-face--in {
+  position: absolute;
+  inset: 0;
+  transform: translateY(115%);
+}
+
+.btn.is-hover .btn-face {
+  transform: translateY(-115%);
+}
+
+.btn.is-hover .btn-face--in {
+  transform: translateY(0);
+}
+
+/* every button reads the same once the fill lands */
+.bar-link.is-hover,
+.bar--light .bar-link.is-hover {
+  color: #fff;
+  border-color: var(--accent);
+  background: transparent;
+}
+
+.bar-toggle.is-hover,
+.bar--light .bar-toggle.is-hover {
+  border-color: var(--accent);
+}
+
+.bar-toggle.is-hover .bar-plus i,
+.bar--light .bar-toggle.is-hover .bar-plus i {
+  background: #fff;
+}
+
+/* ── The bar, once it's over the paper ────────────────────────
+   A white CV pill on a white background is invisible, so everything
+   inverts the moment the light section reaches the top of the screen. */
+.bar--light .bar-link {
+  border-color: rgba(18, 22, 26, 0.16);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--paper-ink);
+}
+
+.bar--light .bar-link:hover {
+  background: #fff;
+  border-color: rgba(18, 22, 26, 0.34);
+}
+
+.bar--light .bar-cv {
+  background: var(--paper-ink);
+  border-color: var(--paper-ink);
+  color: var(--paper);
+  box-shadow: 0 6px 22px rgba(18, 22, 26, 0.16);
+}
+
+.bar--light .bar-cv:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.bar--light .bar-toggle {
+  border-color: rgba(18, 22, 26, 0.16);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.bar--light .bar-toggle:hover {
+  border-color: rgba(18, 22, 26, 0.38);
+}
+
+.bar--light .bar-plus i {
+  background: var(--paper-ink);
+}
+
+.bar--light .bar-mark {
+  mix-blend-mode: normal;
+  color: var(--paper-ink);
+}
+
+.bar-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 241, 244, 0.22);
+  background: rgba(14, 18, 22, 0.4);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  cursor: pointer;
+  transition: border-color 0.35s ease;
+}
+
+.bar-toggle:hover {
+  border-color: rgba(240, 241, 244, 0.5);
+}
+
+/* the plus, which rotates 45° into a cross */
+.bar-plus {
+  position: relative;
+  display: block;
+  width: 13px;
+  height: 13px;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.bar-plus i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+.bar-plus i:first-child {
+  width: 13px;
+  height: 1.5px;
+  transform: translate(-50%, -50%);
+}
+
+.bar-plus i:last-child {
+  width: 1.5px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+}
+
+.bar-toggle.is-open .bar-plus {
+  transform: rotate(135deg);
+}
+
+/* ── Side panel ───────────────────────────────────────────────
+   It doesn't slide in. Closed, it is exactly the round toggle's
+   footprint sitting underneath it; open, it grows into a card and
+   overshoots the corner by 16px so the toggle nests inside it.
+
+   On close the box waits 0.35s before shrinking, which is how long
+   the links take to fold away — so it never collapses on top of
+   content that is still on screen.                                */
+.panel {
+  position: fixed;
+  top: var(--pad);
+  right: var(--pad);
+  z-index: 8;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--dark);
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 34px 90px rgba(6, 10, 14, 0.42);
+  transition: width 0.75s cubic-bezier(0.76, 0, 0.24, 1),
+    height 0.75s cubic-bezier(0.76, 0, 0.24, 1),
+    top 0.75s cubic-bezier(0.76, 0, 0.24, 1),
+    right 0.75s cubic-bezier(0.76, 0, 0.24, 1),
+    border-radius 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: 0.35s;
+}
+
+.panel.is-open {
+  width: var(--panel-w);
+  height: var(--panel-h);
+  top: max(8px, calc(var(--pad) - 16px));
+  right: max(8px, calc(var(--pad) - 16px));
+  border-radius: 26px;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* Fixed size and pinned to the corner, so the contents hold still
+   while the box grows around them instead of reflowing. */
+.panel-body {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--panel-w);
+  height: var(--panel-h);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-width: 0;
+  padding: 78px 34px 28px;
 }
 
-.headline {
-  font-size: clamp(38px, 8vw, 190px); /* starting point — JS fits it to the width */
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+.panel-eyebrow,
+.panel-foot a {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 0.9, 0.24, 1), color 0.3s ease;
 }
 
-.line {
+.panel.is-open .panel-eyebrow,
+.panel.is-open .panel-foot a {
+  opacity: 1;
+  transform: none;
+}
+
+.panel-eyebrow {
   display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(240, 241, 244, 0.4);
+  margin-bottom: clamp(18px, 3vh, 32px);
 }
 
-.line-inner {
+.panel-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each link gets its own shallow perspective box, hinged at the
+   baseline — that's what turns rotateX into a fold rather than a
+   flat squash. */
+.panel-row {
+  perspective: 120px;
+  perspective-origin: bottom;
+}
+
+.panel-nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  padding: 5px 0;
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  color: var(--ink);
+  opacity: 0;
+  transform: rotateX(90deg) translateY(80px) translateX(-20px);
+  transition: opacity 0.6s ease,
+    transform 0.72s cubic-bezier(0.22, 0.9, 0.24, 1), color 0.3s ease;
+}
+
+.panel.is-open .panel-nav a {
+  opacity: 1;
+  transform: none;
+}
+
+.panel-nav a:hover {
+  color: #8fb2cf;
+}
+
+.panel-idx {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(240, 241, 244, 0.38);
+  transition: color 0.3s ease;
+}
+
+.panel-nav a:hover .panel-idx {
+  color: #8fb2cf;
+}
+
+.panel-foot {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid rgba(240, 241, 244, 0.12);
+}
+
+.panel-foot a {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: rgba(240, 241, 244, 0.6);
+}
+
+.panel-foot a:hover {
+  color: var(--ink);
+}
+
+/* With the panel open, only the toggle stays — the pills would
+   otherwise sit on top of it, since the bar is above the panel. */
+.bar--menu .bar-link {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* and the toggle has to read against the dark panel even when the
+   bar is in its light state over the paper */
+.bar--menu .bar-toggle {
+  border-color: rgba(240, 241, 244, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bar--menu .bar-plus i {
+  background: var(--ink);
+}
+
+/* ── The statement ────────────────────────────────────────────
+   One sentence, dimmed, that lights up character by character as it
+   travels up the screen. Exactly one screen tall — it can't be less,
+   or the photograph stays visible behind it at the bottom of the
+   page — so the type is sized to fill the screen it's on rather
+   than float in it.                                                */
+.statement {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 8vh var(--pad);
+  background: var(--paper);
+  color: var(--paper-ink);
+  text-align: center;
+}
+
+.st-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.16em;
+  gap: 9px;
+  padding: 7px 15px 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 22, 26, 0.16);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(18, 22, 26, 0.52);
+  margin-bottom: clamp(20px, 3.4vh, 42px);
+}
+
+.st-tag i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+.st-line {
+  max-width: min(1400px, 93vw);
+  /* One ramp, not two. There used to be a phone rule and a desktop
+     rule, and they didn't meet: at 760px the line was 54px and at
+     761px it was 39px, so widening the window made the type smaller.
+     This is linear from 320 to 2560 with no breakpoint in it, and the
+     vh term only bites on a short window, where a line sized off the
+     width alone would run off the bottom. */
+  font-size: min(clamp(32px, calc(22.9px + 3.62vw), 100px), 12vh);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+/* each word is one box, so a line never breaks inside a word */
+.st-w {
+  display: inline-block;
   white-space: nowrap;
 }
 
-.line--indent {
-  padding-left: 0.62em;
+.st-c {
+  color: rgba(18, 22, 26, 0.17);
+  transition: color 0.42s ease;
 }
 
-.accent {
-  color: var(--accent);
+.st-c.is-on {
+  color: var(--paper-ink);
 }
 
-/* image pills */
-.pill {
-  display: inline-block;
-  height: 0.78em;
-  aspect-ratio: 1.9 / 1;
-  border-radius: 999px;
-  overflow: hidden;
-  flex: none;
-  background: #1e1e1c;
+/* ── Selected work ────────────────────────────────────────────
+   One card, full width. The "View Project" badge follows the cursor
+   across it and scales in from nothing.                           */
+.work {
   position: relative;
-  transform: translateY(-0.04em);
+  z-index: 2;
+  background: var(--paper);
+  color: var(--paper-ink);
+  padding: clamp(70px, 11vh, 150px) var(--pad) clamp(80px, 13vh, 170px);
 }
 
-.pill img {
+.work-head {
+  max-width: 1180px;
+  margin: 0 auto clamp(26px, 4vh, 48px);
+}
+
+.work-h {
+  font-size: clamp(30px, 4.4vw, 62px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.work-h sup {
+  font-size: 0.26em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  vertical-align: super;
+  margin-left: 10px;
+  color: rgba(18, 22, 26, 0.42);
+}
+
+/* Two squares to a row. A full-width 2:1 card made one project look
+   like a billboard; a square reads as a piece of work, and it's the
+   shape that still works when there are four of them. */
+.work-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.work-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.4vw, 24px);
+  background: var(--panel-dim);
+  cursor: none; /* the badge is the cursor */
+}
+
+.work-media {
+  overflow: hidden;
+}
+
+.work-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 1.1s cubic-bezier(0.16, 0.85, 0.25, 1);
+}
+
+.work-card:hover .work-media img {
+  transform: scale(1.06);
+}
+
+/* The square crop puts the brightest part of the cover exactly where
+   the title sits, and a text-shadow alone can't hold white type over
+   it. A scrim across the bottom third can. */
+.work-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(10, 13, 17, 0.82) 0%,
+    rgba(10, 13, 17, 0.62) 30%,
+    rgba(10, 13, 17, 0.26) 62%,
+    rgba(10, 13, 17, 0) 100%
+  );
+}
+
+/* One project shouldn't stretch across both columns — it would be the
+   billboard again. It sits in the first, under the heading. */
+.work-card:only-child {
+  max-width: 576px;
+}
+
+/* On a phone two columns would make each square about 170px — smaller
+   than the thumbnail it's meant to replace. One per row instead. */
+@media (max-width: 760px) {
+  .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-card:only-child {
+    max-width: none;
+  }
+}
+
+/* the badge that replaces the cursor */
+.work-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 0.35s ease, scale 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+.work-card:hover .work-dot {
+  opacity: 1;
+  scale: 1;
+}
+
+.work-meta {
+  position: absolute;
+  left: clamp(18px, 2.2vw, 40px);
+  bottom: clamp(16px, 2.2vw, 36px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  text-shadow: 0 2px 26px rgba(8, 12, 16, 0.5);
+  pointer-events: none;
+}
+
+.work-title {
+  font-size: clamp(22px, 2.6vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.work-cat {
+  font-size: clamp(12.5px, 0.85vw, 13.5px);
+  letter-spacing: 0.04em;
+  opacity: 0.86;
+}
+
+/* ── Case study page ──────────────────────────────────────────
+   The cover sticks while the sheet below scrolls up over it, which
+   is the whole move from the reference. Sticky rather than fixed,
+   so it releases by itself once the sheet has passed.             */
+.case {
+  position: relative;
+  background: var(--paper);
+}
+
+.case-cover {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--dark);
+}
+
+.case-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.pill--photo img {
-  filter: grayscale(1) contrast(1.06);
+.case-cover-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 14, 18, 0.34) 0%,
+    rgba(10, 14, 18, 0) 34%,
+    rgba(10, 14, 18, 0.28) 62%,
+    rgba(10, 14, 18, 0.82) 100%
+  );
 }
 
-.pill:hover img {
-  transform: scale(1.07);
+.case-cover-title {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(48px, 9vh, 120px);
+  color: var(--ink);
 }
 
-/* placeholder shown when no image file is set */
-.pill--empty {
-  background: linear-gradient(120deg, #2a2a27 0%, #171715 60%, #232320 100%);
-}
-
-/* ── Bottom row ───────────────────────────────────────────── */
-.bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(24px, 5vw, 80px);
-  flex-wrap: wrap;
-}
-
-.intro {
-  max-width: 42ch;
-  font-size: clamp(14px, 1.02vw, 17px);
-  line-height: 1.55;
-  color: #b9b7b1;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.6vw, 22px);
-  flex-wrap: wrap;
-}
-
-.link {
-  position: relative;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(10px, 0.76vw, 12px);
+.case-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding-bottom: 4px;
-  color: var(--fg);
+  opacity: 0.72;
+  margin-bottom: 14px;
 }
 
-.link::after {
+.case-cover-title h1 {
+  font-size: clamp(34px, 6.4vw, 104px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.case-sheet {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: clamp(20px, 2.4vw, 34px) clamp(20px, 2.4vw, 34px) 0 0;
+  box-shadow: 0 -30px 80px rgba(8, 12, 16, 0.26);
+  padding: clamp(50px, 8vh, 110px) var(--pad) clamp(70px, 11vh, 150px);
+}
+
+.case-inner {
+  /* a reading column, centred in the window rather than hugging the
+     left. The rail lives in the margin beside it, not in the flow. */
+  max-width: 880px;
+  /* This has to stay centred in the window. The strip below goes
+     full-bleed with `margin-inline: calc(50% - 50vw)`, and that trick
+     only lands on the window edges if its container's centre is the
+     window's centre. So the contents rail is taken out of the flow
+     rather than floated beside this — a float would shift the centre
+     and push the strip off by half the rail's width. */
+  margin: 0 auto;
+}
+
+.case-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 70px);
+  padding-bottom: clamp(40px, 6vh, 80px);
+  border-bottom: 1px solid rgba(18, 22, 26, 0.12);
+}
+
+.case-overview {
+  font-size: clamp(16px, 1.5vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+}
+
+.case-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.case-meta-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.case-meta-row dt {
+  color: rgba(18, 22, 26, 0.5);
+}
+
+.case-meta-row dd {
+  font-weight: 500;
+}
+
+.case-block {
+  padding-top: clamp(56px, 9vh, 130px);
+  scroll-margin-top: 90px;
+}
+
+.case-h {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  margin-bottom: clamp(16px, 2.4vh, 30px);
+}
+
+.case-n {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(18, 22, 26, 0.38);
+}
+
+.case-body {
+  max-width: 68ch;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.62;
+  letter-spacing: -0.006em;
+  color: rgba(18, 22, 26, 0.82);
+}
+
+/* ── The screen strip ─────────────────────────────────────────
+   A marquee of identical frames. Hovering anywhere pauses the row;
+   the hovered frame then reveals its note and pans its screen.
+   See Strip() in case.js for the measured numbers.                */
+.strip {
+  --gap: clamp(14px, 1.8vw, 30px);
+  position: relative;
+  /* above the contents rail, so the panel passes over it cleanly */
+  z-index: 2;
+  /* full-bleed, so the row reads as something passing through.
+     Depends on .case-inner being centred in the window — see there. */
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  /* a tinted panel — bare screenshots on the page background look raw */
+  background: linear-gradient(170deg, var(--panel-lit) 0%, var(--panel) 58%, var(--panel-dim) 100%);
+  padding: clamp(34px, 6vh, 74px) 0 clamp(104px, 13vh, 150px);
+}
+
+/* the row shouldn't hard-cut at the window edges */
+.strip::before,
+.strip::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1px;
-  width: 100%;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(10px, 0.76vw, 12px);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 13px 22px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--fg);
-  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
-}
-
-.btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.btn svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* ── Cursor dot ───────────────────────────────────────────── */
-.cursor {
-  position: fixed;
   top: 0;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(22px, 7vw, 110px);
   pointer-events: none;
-  z-index: 60;
-  mix-blend-mode: difference;
-  transform: translate3d(-50px, -50px, 0);
-  transition: opacity 0.3s ease;
-  opacity: 0;
 }
 
-/* ── Entrance animation ───────────────────────────────────── */
-@keyframes rise {
+.strip::before {
+  left: 0;
+  background: linear-gradient(to right, var(--panel), rgba(236, 234, 229, 0));
+}
+
+.strip::after {
+  right: 0;
+  background: linear-gradient(to left, var(--panel), rgba(236, 234, 229, 0));
+}
+
+.strip-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  width: max-content;
+  animation: strip-roll var(--roll, 60s) linear infinite;
+  will-change: transform;
+}
+
+/* stop the row wherever the visitor puts the cursor */
+.strip:hover .strip-track {
+  animation-play-state: paused;
+}
+
+@keyframes strip-roll {
   from {
-    opacity: 0;
-    transform: translateY(0.34em);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    /* exactly one copy's width, gap included — so the loop has no seam */
+    transform: translate3d(calc(var(--travel) * -1 - var(--gap)), 0, 0);
   }
 }
 
-.reveal {
-  animation: rise 0.95s cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+.frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(196px, 24vw, 292px);
+  margin: 0;
 }
 
+/* identical for every screen — that's the point */
+/* a still row — the Before screens don't move */
+.strip--still .strip-track {
+  animation: none;
+  padding-inline: max(var(--pad), calc(50vw - 540px));
+}
+
+.strip--still::before,
+.strip--still::after {
+  display: none;
+}
+
+/* ── The device ───────────────────────────────────────────────
+   A screenshot on a page reads as an asset; a screenshot in a body
+   reads as a product. The bezel is a gradient rather than flat grey,
+   so it catches light down one edge like a real one.
+   No notch: these captures begin at content, and an island drawn
+   over them would sit on top of the first row.                   */
+.device,
+.frame-win {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: clamp(5px, 0.6vw, 9px);
+  border: none;
+  border-radius: clamp(20px, 2vw, 34px);
+  /* Warm aluminium, not blue. An earlier version of this was a cool
+     blue-grey, and it fought both the red in the app's own UI and the
+     warm neutrals of every panel it sits on. The five stops are the
+     same shape — dark edge, highlight, body, highlight, dark edge —
+     just moved onto the page's own hue. */
+  background: linear-gradient(
+    158deg,
+    var(--bezel-edge) 0%,
+    var(--bezel-lit) 22%,
+    var(--bezel-body) 52%,
+    var(--bezel-lit2) 78%,
+    var(--bezel-edge2) 100%
+  );
+  box-shadow: 0 1px 2px rgba(10, 14, 20, 0.22), 0 2px 5px rgba(10, 14, 20, 0.1),
+    0 20px 46px rgba(8, 12, 16, 0.17);
+  transition: box-shadow 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+.frame-win {
+  cursor: zoom-in;
+}
+
+.frame:hover .frame-win,
+.frame-win:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 1px 2px rgba(10, 14, 20, 0.24), 0 3px 7px rgba(10, 14, 20, 0.12),
+    0 34px 70px rgba(8, 12, 16, 0.26);
+  outline: none;
+}
+
+.device-screen,
+.frame-screen {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: clamp(15px, 1.5vw, 26px);
+  background: #fff;
+}
+
+.frame-screen {
+  aspect-ratio: 25 / 46;
+}
+
+.frame-win img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  transform: translateY(0);
+  transition: transform var(--dur, 0s) linear;
+}
+
+/* a capture taller than the frame walks down to show the rest */
+.frame:hover .frame-win img {
+  transform: translateY(var(--pan, 0));
+}
+
+/* the note is absolute, so nothing shifts when it appears */
+.frame figcaption {
+  position: absolute;
+  top: calc(100% + 13px);
+  left: 0;
+  right: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(18, 22, 26, 0.58);
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+  pointer-events: none;
+}
+
+.frame:hover figcaption {
+  opacity: 1;
+  transform: none;
+}
+
+.case-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: clamp(50px, 8vh, 110px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(18, 22, 26, 0.12);
+  font-size: 14px;
+}
+
+.case-back,
+.case-mail {
+  color: rgba(18, 22, 26, 0.62);
+  transition: color 0.3s ease;
+}
+
+.case-back:hover,
+.case-mail:hover {
+  color: var(--paper-ink);
+}
+
+/* The case page has no load-curtain choreography, so the bar must not
+   inherit the home page's "start invisible until .page.is-ready" rule. */
+.bar--case {
+  position: fixed;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.bar-back {
+  font-weight: 500;
+}
+
+.bar--case .bar-mark {
+  mix-blend-mode: normal;
+  transition: color 0.3s ease;
+}
+
+.bar--case.bar--light .bar-mark {
+  color: var(--paper-ink);
+}
+
+/* blocks rise as they enter */
+.rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+.rv.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ── The type ladder ──────────────────────────────────────────
+   A page reads flat when every heading is one size. Six roles here,
+   with a deliberate cliff between the headline and everything under
+   it: number → label → headline sentence → body → point → callout. */
+.case-head {
+  margin-bottom: clamp(20px, 3vh, 34px);
+}
+
+.case-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 1.4vw, 22px);
+  margin-bottom: clamp(4px, 1vh, 12px);
+}
+
+/* the number is scenery — large, but the lightest thing on the page */
+.case-num {
+  font-size: clamp(42px, 6.4vw, 96px);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgba(18, 22, 26, 0.15);
+}
+
+/* Blocks with no number get a rule in the numeral's place rather than
+   a dash. A dash sitting on its own reads as punctuation that lost its
+   sentence; a rule reads as a mark. */
+.case-rule {
+  display: block;
+  width: clamp(34px, 4.4vw, 62px);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(18, 22, 26, 0.18);
+  align-self: center;
+}
+
+.case-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(18, 22, 26, 0.46);
+}
+
+/* the sentence that carries the argument */
+.case-headline {
+  max-width: 20ch;
+  font-size: clamp(25px, 3.5vw, 50px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  color: var(--paper-ink);
+}
+
+.case-body {
+  max-width: 64ch;
+  /* 16px floor. This is the text a recruiter actually reads, and it
+     was 15px all the way up to a 1280px window. */
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.68;
+  letter-spacing: -0.004em;
+  color: rgba(18, 22, 26, 0.7);
+}
+
+.case-body + .case-body {
+  margin-top: 1.15em;
+}
+
+.case-points {
+  list-style: none;
+  margin: clamp(26px, 3.6vh, 42px) 0 0;
+  display: grid;
+  gap: clamp(15px, 2vh, 24px);
+  max-width: 70ch;
+}
+
+.case-points li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 18px);
+  align-items: baseline;
+  padding-top: 15px;
+  border-top: 1px solid rgba(18, 22, 26, 0.11);
+}
+
+.case-pt-n {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(18, 22, 26, 0.34);
+}
+
+.case-pt-body {
+  font-size: clamp(15.5px, 1.15vw, 17px);
+  line-height: 1.62;
+  color: rgba(18, 22, 26, 0.7);
+}
+
+.case-pt-body b {
+  font-weight: 600;
+  color: var(--paper-ink);
+}
+
+/* ── The callout ──────────────────────────────────────────────
+   One per section, with a label that names what kind of statement
+   it is. This is the rhythm break — without it the page is a wall
+   of paragraphs whatever the heading sizes are.                  */
+.callout {
+  margin-top: clamp(30px, 4.4vh, 54px);
+  padding: clamp(22px, 3vw, 38px) clamp(20px, 2.6vw, 36px);
+  border-radius: clamp(12px, 1.2vw, 20px);
+  background: rgba(18, 22, 26, 0.035);
+  border-left: 2px solid var(--ground);
+  /* px, not ch: `ch` resolves against this box's own 16px, which would
+     hold 28px type to a 430px column and break it into five stubs */
+  max-width: min(100%, 700px);
+}
+
+.callout-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(18, 22, 26, 0.42);
+  margin-bottom: 12px;
+}
+
+.callout-text {
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.022em;
+  color: var(--paper-ink);
+}
+
+/* ── Lines rising ─────────────────────────────────────────────
+   Each rendered line sits in its own clipping box and comes up
+   from below it, staggered. See useSplitLines() in case.js.     */
+[data-split] .ln {
+  display: block;
+  overflow: hidden;
+}
+
+[data-split] .ln > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 0.82s cubic-bezier(0.18, 0.9, 0.22, 1);
+}
+
+[data-split].is-lit .ln > span {
+  transform: none;
+}
+
+[data-split] .w {
+  display: inline-block;
+}
+
+/* ── The fan ──────────────────────────────────────────────────
+   A dark stage the three screens spread across as you scroll in.
+   Everything reads from one custom property, --p, which Fan() sets
+   from 0 to 1 as the stage rises — so the phones, the tilt and the
+   glow are all the same motion rather than four in loose agreement.
+
+   The phones are laid out from the centre with translate(-50%), so
+   the spread is symmetric at every width without a media query for
+   each one.                                                       */
+.fan {
+  --p: 0;
+  position: relative;
+  z-index: 2;
+  margin-inline: calc(50% - 50vw);
+  margin-top: clamp(28px, 4.4vh, 54px);
+  padding: clamp(60px, 12vh, 150px) var(--pad) clamp(50px, 9vh, 120px);
+  overflow: hidden;
+  background: #070a0d;
+}
+
+/* the light that opens behind them */
+.fan-glow {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: min(1180px, 116vw);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(calc(0.55 + 0.45 * var(--p)));
+  pointer-events: none;
+  opacity: var(--p);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(96, 148, 208, 0.62) 0%,
+    rgba(62, 104, 158, 0.42) 26%,
+    rgba(34, 60, 96, 0.2) 48%,
+    rgba(12, 18, 26, 0) 70%
+  );
+}
+
+.fan-stage {
+  position: relative;
+  z-index: 1;
+  height: clamp(420px, 62vw, 780px);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.fan-phone {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(200px, 27vw, 372px);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  will-change: transform;
+}
+
+/* The centre one rises and grows into place; it is the screen the
+   section is actually about, so it is the one in front. */
+.fan-phone--c {
+  z-index: 3;
+  transform: translate(-50%, calc(64px - 64px * var(--p)))
+    scale(calc(0.9 + 0.1 * var(--p)));
+}
+
+/* The outer two start hidden behind it and slide out. They also sink
+   slightly, which is what stops the three reading as one flat row. */
+.fan-phone--l {
+  z-index: 2;
+  transform: translate(calc(-50% - 78% * var(--p)), calc(30px * var(--p)))
+    rotate(calc(-7deg * var(--p))) scale(calc(0.88 + 0.04 * var(--p)));
+}
+
+.fan-phone--r {
+  z-index: 2;
+  transform: translate(calc(-50% + 78% * var(--p)), calc(30px * var(--p)))
+    rotate(calc(7deg * var(--p))) scale(calc(0.88 + 0.04 * var(--p)));
+}
+
+/* the screens are tall; the stage shows their top and lets the rest
+   run off the bottom edge, which is what the reference does too */
+.fan-phone .device-screen {
+  aspect-ratio: 25 / 52;
+}
+
+.fan-phone .device-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fan-phone .device {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 30px 70px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 720px) {
+  /* A much narrower spread. At 390px a phone is 168px wide and the
+     window is 390 — a 78% spread puts most of each outer phone off
+     the edge, and you end up looking at two slivers. */
+  .fan-phone {
+    width: clamp(140px, 38vw, 200px);
+  }
+
+  .fan-phone--l {
+    transform: translate(calc(-50% - 46% * var(--p)), calc(18px * var(--p)))
+      rotate(calc(-6deg * var(--p))) scale(calc(0.88 + 0.04 * var(--p)));
+  }
+
+  .fan-phone--r {
+    transform: translate(calc(-50% + 46% * var(--p)), calc(18px * var(--p)))
+      rotate(calc(6deg * var(--p))) scale(calc(0.88 + 0.04 * var(--p)));
+  }
+}
+
+/* ── The lifestyle shots ──────────────────────────────────────
+   A full-bleed panel a step deeper than the screen strips, so the
+   page changes key here rather than repeating itself. The two
+   photographs drift in opposite directions — see Scenes() in
+   case.js for the arithmetic.                                    */
+.scenes {
+  /* above the contents rail, like the strips */
+  position: relative;
+  z-index: 2;
+  margin-inline: calc(50% - 50vw);
+  margin-top: clamp(30px, 4.6vh, 56px);
+  padding: clamp(46px, 8vh, 110px) var(--pad) clamp(50px, 9vh, 120px);
+  /* deeper than the screen strips: these photographs have pale beige
+     backgrounds of their own, and on a panel the same value as them the
+     frames dissolve into it */
+  background: linear-gradient(168deg, var(--panel-deep-lit) 0%, var(--panel-deep) 58%,
+      var(--panel-deep-dim) 100%);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3.4vw, 64px);
+  align-items: start;
+  max-width: 100vw;
+}
+
+/* the grid is centred in the window, not stretched across it */
+.scene {
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+}
+
+.scene--b {
+  justify-self: start;
+  /* the second one hangs lower, so the pair reads as composed rather
+     than as two things that happen to be side by side */
+  margin-top: clamp(30px, 7vw, 110px);
+}
+
+/* The photograph moves as a whole — frame and all. These are shots of
+   a device in a room, so cropping into them to make room for parallax
+   would throw away the thing they're here for. Both images are cut to
+   4:5 in the source, so nothing is cropped by `cover` either; the
+   travel is absorbed by the section's padding instead. */
+.scene-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 24px);
+  aspect-ratio: 4 / 5;
+  background: rgba(18, 22, 26, 0.05);
+  box-shadow: 0 24px 60px rgba(20, 18, 14, 0.16);
+  will-change: transform;
+}
+
+.scene-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scene-cap {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  /* the stone panel is darker than the paper, so this needs more ink
+     than a caption on white would — 0.56 fell under 4.5:1 here */
+  color: rgba(18, 22, 26, 0.72);
+  max-width: 42ch;
+}
+
+@media (max-width: 720px) {
+  .scenes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(26px, 7vw, 44px);
+  }
+
+  .scene,
+  .scene--b {
+    justify-self: center;
+    max-width: 440px;
+    margin-top: 0;
+  }
+}
+
+/* nothing drifts for anyone who asked for stillness */
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    animation: none;
-  }
-  * {
-    transition-duration: 0.01ms !important;
+  .scene-frame {
+    transform: none !important;
   }
 }
 
-/* ── Mobile ───────────────────────────────────────────────── */
-@media (max-width: 760px) {
-  .headline {
-    font-size: clamp(34px, 12.2vw, 66px);
-    line-height: 0.95;
-  }
-  /* the second pill has no room to sit inline on a phone */
-  .pill--work {
+/* ── The contents rail ────────────────────────────────────────
+   Sticky, and it marks where you are.                           */
+.toc {
+  /* Out of the flow, in the margin the text column leaves empty. It
+     sits *under* the screen strip on purpose: the strip is full-bleed
+     and opaque, so it slides over the rail instead of colliding. */
+  position: fixed;
+  left: clamp(20px, 3.2vw, 58px);
+  top: 0;
+  width: 140px;
+  height: 100svh;
+  padding-top: 38vh;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+/* only once the paper has risen over the cover — grey rail text on the
+   dark photograph would be unreadable and look like a mistake */
+.toc.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* below this the margins aren't wide enough to hold it clear of the
+   text, and a rail overlapping the copy is worse than no rail */
+@media (max-width: 1300px) {
+  .toc {
     display: none;
   }
-  .line-inner {
-    display: flex;
+}
+
+.toc ul {
+  list-style: none;
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(18, 22, 26, 0.3);
+  transition: color 0.35s ease;
+}
+
+.toc a i {
+  display: block;
+  width: 16px;
+  height: 1px;
+  flex: none;
+  background: rgba(18, 22, 26, 0.24);
+  transition: width 0.4s cubic-bezier(0.22, 0.9, 0.24, 1),
+    background 0.35s ease;
+}
+
+.toc-n {
+  flex: none;
+  min-width: 15px;
+}
+
+.toc a:hover {
+  color: rgba(18, 22, 26, 0.62);
+}
+
+.toc .is-here a {
+  color: var(--paper-ink);
+}
+
+.toc .is-here a i {
+  width: 30px;
+  background: var(--paper-ink);
+}
+
+/* ── The enlarged screen ──────────────────────────────────── */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* closed by default — .is-open opens it. This has to be the only
+     display declaration in the block, or the later one wins. */
+  display: none;
+  flex-direction: column;
+  animation: lb-in 0.3s ease both;
+}
+
+.lb.is-open {
+  display: flex;
+}
+
+@keyframes lb-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lb-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 13, 16, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.lb-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: clamp(54px, 8vh, 92px) var(--pad) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lb-fig {
+  margin: 0;
+  height: max-content;
+  will-change: transform;
+}
+
+.lb-fig .device {
+  width: min(400px, 88vw);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 44px 110px rgba(0, 0, 0, 0.6);
+}
+
+.lb-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lb-foot {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 14px var(--pad) clamp(18px, 3vh, 30px);
+  color: var(--ink);
+}
+
+.lb-count {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(240, 241, 244, 0.5);
+}
+
+.lb-cap {
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(240, 241, 244, 0.8);
+}
+
+.lb-x,
+.lb-nav {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 241, 244, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.lb-x:hover,
+.lb-nav:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(240, 241, 244, 0.44);
+}
+
+.lb-x {
+  top: var(--pad);
+  right: var(--pad);
+  width: 42px;
+  height: 42px;
+}
+
+.lb-x span {
+  position: absolute;
+  width: 15px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.lb-x span:first-child {
+  transform: rotate(45deg);
+}
+
+.lb-x span:last-child {
+  transform: rotate(-45deg);
+}
+
+.lb-nav {
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  font-size: 24px;
+  line-height: 1;
+  padding-bottom: 3px;
+}
+
+.lb-nav--prev {
+  left: clamp(10px, 3vw, 40px);
+}
+
+.lb-nav--next {
+  right: clamp(10px, 3vw, 40px);
+}
+
+/* ── Load curtain ─────────────────────────────────────────── */
+/* ── The intro ────────────────────────────────────────────────
+   The greeting panel. There is no background on the div itself —
+   the SVG path below is the black, and it extends 300px past the
+   bottom of the screen so its bowed edge is off-stage until the
+   panel starts to leave. See Preloader() in app/preloader.js.    */
+.intro {
+  position: fixed;
+  /* `top` must be declared, not left to `auto`. A fixed element with
+     no top resolves to its *static* position — which, for something
+     rendered last in the tree, is the bottom of the document. It has
+     to start at 0 for the exit to have anywhere to go from. */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: 60; /* over the bar, the side panel and the lightbox */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: top 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: 0.2s;
+}
+
+.intro-curve {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1; /* behind the word, not over it */
+  width: 100%;
+  height: calc(100% + 300px);
+  fill: var(--dark);
+}
+
+.intro-word {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  /* 0.75, as in the reference — a greeting shouldn't arrive at full
+     strength, it's a held breath before the page */
+  opacity: 0;
+  animation: intro-in 1s ease 0.2s forwards;
+}
+
+.intro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+@keyframes intro-in {
+  to {
+    opacity: 0.75;
+  }
+}
+
+/* the load choreography behind it still runs off .is-ready */
+.hero-curtain {
+  display: none;
+}
+
+/* ── Motion preferences ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo img,
+  .name,
+  .card,
+  .bar,
+  .hero-curtain,
+  .bar-plus,
+  .panel,
+  .panel-nav a {
+    transition: none !important;
+  }
+  .intro {
+    display: none;
+  }
+  .hero-photo img {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  .name {
+    opacity: 1;
+    transform: none;
+  }
+  .card,
+  .bar {
+    opacity: 1;
+  }
+  .panel-nav a,
+  .panel-eyebrow,
+  .panel-foot a,
+  .rv {
+    transform: none;
+    opacity: 1;
+  }
+  .rv,
+  .work-media img,
+  .work-dot,
+  .frame-win img {
+    transition: none !important;
+  }
+  .strip-track {
+    animation: none !important;
     flex-wrap: wrap;
-    white-space: normal;
-    row-gap: 0.06em;
+    width: auto;
+    padding-inline: var(--pad);
   }
-  .line--indent {
-    padding-left: 0;
+  .strip {
+    padding-bottom: 2px;
   }
-  .bottom {
+  .frame figcaption {
+    position: static;
+    opacity: 1;
+    transform: none;
+    margin-top: 12px;
+  }
+  .lb,
+  .lb-fig {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-split] .ln > span {
+    transform: none !important;
+    transition: none !important;
+  }
+  .st-c {
+    transition: none !important;
+  }
+}
+
+/* ── Phones ───────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .statement {
+    padding: 6vh var(--pad);
+  }
+
+  /* a share of the viewport width, not of the desktop ramp */
+  .st-line {
+    line-height: 1.18;
+  }
+
+  .work-card {
+    cursor: pointer;
+  }
+
+  .case-top {
+    grid-template-columns: 1fr;
+  }
+
+  .strip {
+    padding-bottom: 122px;
+  }
+
+  .frame {
+    width: clamp(182px, 52vw, 230px);
+  }
+
+  .frame {
+    width: clamp(182px, 52vw, 230px);
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .case-points li {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .callout {
+    padding: 20px 18px;
+  }
+
+  .lb-nav {
+    top: auto;
+    bottom: 10px;
+    margin-top: 0;
+  }
+
+  .lb-foot {
     flex-direction: column;
-    align-items: flex-start;
+    gap: 6px;
+    padding-right: 76px;
+  }
+
+  .name {
+    line-height: 0.8;
+  }
+
+  .card {
+    width: auto;
+    right: var(--pad);
+    padding: 16px 18px 18px;
+  }
+
+  .bar-mark {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  /* not enough room for three labels — LinkedIn and Email keep only
+     their icons, and the CV button keeps its words */
+  .bar-right {
+    gap: 9px;
+  }
+
+  /* 40px tap targets — comfortable on a thumb, and clear of the
+     24px WCAG minimum with room to spare */
+  .bar-link {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  .bar-link--tight {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .bar-link--tight .bar-label {
+    display: none;
+  }
+
+  .bar-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bar-plus {
+    width: 12px;
+    height: 12px;
+  }
+
+  .bar-plus i:first-child {
+    width: 12px;
+  }
+
+  .bar-plus i:last-child {
+    height: 12px;
+  }
+}
+
+/* ── Very narrow phones ───────────────────────────────────────
+   The wordmark is redundant here — the giant name is right below. */
+@media (max-width: 420px) {
+  .bar-mark {
+    display: none;
+  }
+}
+
+/* ── The footer ───────────────────────────────────────────────
+   Revealed, not scrolled in. See SiteFooter() in app/footer.js for
+   what each of the three nested elements is doing.
+
+   --footh is the one number to tune. Keep it at or under 100svh:
+   the sticky offset below is `100vh - var(--footh)`, so a footer
+   taller than the window resolves to a negative top and its head
+   slides away before you reach the bottom.                      */
+.foot-slot {
+  --footh: min(640px, 100svh);
+  position: relative;
+  z-index: 0;
+  height: var(--footh);
+  /* a plain rectangle — it isn't here to change the shape, it's here
+     to clip and to make this box the containing block */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.foot-shim {
+  position: relative;
+  height: calc(100svh + var(--footh));
+  top: -100svh;
+}
+
+.foot {
+  position: sticky;
+  top: calc(100svh - var(--footh));
+  height: var(--footh);
+  display: flex;
+  align-items: flex-end;
+  background: var(--dark);
+  color: var(--ink);
+}
+
+.foot-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(30px, 5vh, 60px) var(--pad) clamp(20px, 3vh, 34px);
+}
+
+/* ── Let's Talk ───────────────────────────────────────────────
+   The arrow is a zero-width box that opens on hover, so the words
+   are pushed right by the thing arriving rather than being animated
+   separately. One transition, two apparent movements.           */
+.foot-lead {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font-size: clamp(38px, 8.6vw, 128px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  padding-bottom: clamp(24px, 4vh, 54px);
+}
+
+.foot-arrow svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+/* the one in front of the words: zero width until you hover, so the
+   words are moved by the arrow arriving rather than by a second
+   animation that has to be kept in step with it */
+.foot-arrow--in {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: width 0.55s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.34s ease 0.1s;
+}
+
+.foot-lead:hover .foot-arrow--in,
+.foot-lead:focus-visible .foot-arrow--in {
+  width: 1.06em;
+  opacity: 1;
+}
+
+/* and the one parked at the end of the line, which leaves as it comes */
+.foot-arrow--out {
+  display: block;
+  margin-left: auto;
+  opacity: 0.85;
+  transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.foot-lead:hover .foot-arrow--out,
+.foot-lead:focus-visible .foot-arrow--out {
+  opacity: 0;
+  transform: translateX(-0.3em);
+}
+
+.foot-lead-t {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ── The columns ──────────────────────────────────────────── */
+.foot-cols {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: clamp(26px, 5vw, 80px);
+}
+
+.foot-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.foot-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(240, 241, 244, 0.86);
+}
+
+.foot-status i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #6ede9a;
+  box-shadow: 0 0 0 3px rgba(110, 222, 154, 0.18);
+}
+
+.foot-invite {
+  max-width: 34ch;
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 1.5;
+  letter-spacing: -0.008em;
+  color: rgba(240, 241, 244, 0.6);
+}
+
+.foot-mail {
+  font-size: clamp(14px, 1.3vw, 16px);
+  color: var(--ink);
+  border-bottom: 1px solid rgba(240, 241, 244, 0.28);
+  align-self: flex-start;
+  padding-bottom: 2px;
+  transition: border-color 0.3s ease;
+}
+
+.foot-mail:hover {
+  border-color: var(--ink);
+}
+
+.foot-cap {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(240, 241, 244, 0.4);
+  margin-bottom: 2px;
+}
+
+.foot-col--nav ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.foot-col--nav a {
+  font-size: clamp(14px, 1.3vw, 16px);
+  color: rgba(240, 241, 244, 0.72);
+  transition: color 0.3s ease;
+}
+
+.foot-col--nav a:hover {
+  color: var(--ink);
+}
+
+.foot-rule {
+  height: 1px;
+  margin: clamp(24px, 4vh, 44px) 0 clamp(14px, 2vh, 20px);
+  background: rgba(240, 241, 244, 0.14);
+}
+
+.foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  color: rgba(240, 241, 244, 0.42);
+}
+
+@media (max-width: 680px) {
+  .foot-slot {
+    /* a phone's viewport is shorter, and the columns stack, so the
+       block needs more of it — but never more than all of it */
+    --footh: min(560px, 100svh);
+  }
+
+  .foot-cols {
     gap: 26px;
   }
-  .meta-right {
-    display: none;
+
+  .foot-base {
+    justify-content: flex-start;
   }
-  .cursor {
-    display: none;
+}
+
+/* The reveal is the page sliding off a thing already in place. With
+   reduced motion that's still true — nothing animates — so this
+   needs no exception. The arrow does, though. */
+@media (prefers-reduced-motion: reduce) {
+  .foot-arrow--in,
+  .foot-arrow--out {
+    transition: none;
   }
+}
+
+/* ── The flow ─────────────────────────────────────────────────
+   The recording of the journey. Full-bleed and dark, because the
+   recording's own background is black and a letterbox against the
+   paper would read as a mistake. See Flow() in case.js.         */
+.flow {
+  position: relative;
+  z-index: 2;
+  margin-inline: calc(50% - 50vw);
+  margin-top: clamp(28px, 4.4vh, 54px);
+  padding: clamp(26px, 5vh, 66px) var(--pad);
+  background: #07090c;
+}
+
+.flow-frame {
+  max-width: 1320px;
+  margin: 0 auto;
+  border-radius: clamp(10px, 1.1vw, 18px);
+  overflow: hidden;
+  /* the recording is 16:9; reserving the box stops the page jumping
+     when the file arrives */
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.flow-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flow-cap {
+  max-width: 62ch;
+  margin: clamp(16px, 2.4vh, 26px) auto 0;
+  font-size: clamp(14px, 1.05vw, 15px);
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  color: rgba(240, 241, 244, 0.68);
+  text-align: center;
+}
+
+/* ── Room for a fingertip ─────────────────────────────────────
+   Several links here are a single line of small type, which makes
+   them 15 to 22px tall. That is fine for a mouse and far too small
+   for a thumb — the usual floor is 44px, and the audit found seven
+   of them under half that.
+
+   The padding goes on wherever the pointer is coarse, so nothing
+   moves on a desktop, and it's negative-margined back out so the
+   layout keeps the spacing it was designed with. Only the hit area
+   grows, which is the point.                                      */
+@media (pointer: coarse) {
+  .case-back,
+  .foot-mail,
+  .foot-col--nav a,
+  .foot-base a,
+  .toc a,
+  .panel-foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .foot-col--nav ul {
+    /* they were 7px apart, which after the padding would read as one
+       block of text rather than a list of links */
+    gap: 0;
+  }
+
+  .foot-col--nav a,
+  .foot-mail {
+    margin-block: -6px;
+  }
+
+  .case-back {
+    margin-block: -10px;
+  }
+}
+
+/* ── The bar needs something to sit on ────────────────────────
+   Two pills floating over the page look fine on a wide window,
+   where the text column is narrow and passes to the side of them.
+   On a phone the copy runs the full width, so headlines scrolled
+   straight through the middle of the Download CV button: half a
+   sentence in front of it, half behind. A screenshot of the case
+   study at 390px had "More services arrived. Th—" disappearing
+   into a black pill.
+
+   So once the bar is over the paper it gets a surface of its own:
+   a blurred strip the text passes behind, which is what a fixed
+   bar is supposed to read as.                                   */
+.bar--light {
+  background: rgba(245, 245, 243, 0.94);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom: 1px solid rgba(18, 22, 26, 0.07);
+  transition: background 0.3s ease, opacity 0.9s ease;
+}
+
+/* ── Keyboard focus ───────────────────────────────────────────
+   There was no focus style anywhere, so every focusable thing fell
+   back to the browser's `outline: auto`. On macOS that draws in the
+   user's *system accent colour*, which is why the round toggle came
+   out ringed in orange on one machine: nothing on this site chose
+   that colour, and it would be a different colour on the next
+   person's laptop.
+
+   `currentColor` is the trick worth knowing here. The ring inherits
+   the element's own text colour, and that colour was already chosen
+   to contrast with whatever the element sits on — so one rule gives
+   a light ring on the dark pills, a dark ring on the white CV
+   button, and a readable ring on the paper, with nothing to keep in
+   sync. It only shows for keyboard users; a mouse click never
+   triggers :focus-visible.                                        */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* the pills and the toggle are already round; follow their shape */
+.bar-link:focus-visible,
+.bar-toggle:focus-visible,
+.foot-mail:focus-visible {
+  border-radius: 999px;
+}
+
+.work-card:focus-visible,
+.frame-win:focus-visible,
+.gal-win:focus-visible,
+.fan-phone:focus-visible {
+  outline-offset: 5px;
+  border-radius: clamp(10px, 1.2vw, 20px);
 }

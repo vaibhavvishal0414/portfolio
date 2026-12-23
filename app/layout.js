@@ -1,20 +1,5 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { content } from "../content";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata = {
   metadataBase: new URL("https://vaibhavvishal.in"),
@@ -28,12 +13,38 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0d0d0d",
+  themeColor: "#5f84a5",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap"
+          rel="stylesheet"
+        />
+        {/* Nearly everything here starts invisible and is revealed by
+            JavaScript. If it never runs, show the page anyway rather
+            than a blank dark rectangle. */}
+        <noscript>
+          <style>{`
+            .hero-curtain { display: none !important; }
+            .name, .bar, .card, .hero-photo img { opacity: 1 !important; }
+            .name { transform: none !important;
+                    font-size: clamp(34px, 12.2vw, 260px) !important; }
+            .hero-photo img { transform: scale(1.08) !important; }
+            .st-c { color: var(--paper-ink) !important; }
+            .rv { opacity: 1 !important; transform: none !important; }
+          `}</style>
+        </noscript>
+      </head>
       <body>{children}</body>
     </html>
   );
